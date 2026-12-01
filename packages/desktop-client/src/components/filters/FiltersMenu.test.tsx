@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react';
 
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { TestProviders } from '#mocks';
@@ -256,13 +256,13 @@ describe('FilterEditor month', () => {
   });
 });
 
-describe('FilterEditor subfield select', () => {
-  // The editor normally sits in the filter popover; mimic it so clicks can
-  // land inside or outside of it.
+describe('FilterEditor outside clicks', () => {
+  // The editor normally sits in the filter popover (a `data-popover`
+  // element); mimic it so clicks can land inside or outside of it.
   const renderEditor = () => {
     const onClose = vi.fn();
     render(
-      <div data-testid="filters-menu-tooltip">
+      <div data-popover data-testid="filter-popover">
         <FilterEditor
           field="amount"
           op="gt"
@@ -277,7 +277,7 @@ describe('FilterEditor subfield select', () => {
     return { onClose };
   };
 
-  it('closes the filter with one click outside while the select is open', async () => {
+  it('closes with one click outside while a dropdown inside it is open', async () => {
     const user = userEvent.setup();
     const { onClose } = renderEditor();
 
@@ -289,13 +289,30 @@ describe('FilterEditor subfield select', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
-  it('keeps the filter open when clicking inside it while the select is open', async () => {
+  it('stays open when clicking inside it', async () => {
     const user = userEvent.setup();
     const { onClose } = renderEditor();
 
     await user.click(screen.getByRole('button', { name: 'Amount' }));
-    await user.click(screen.getByTestId('filters-menu-tooltip'));
+    await user.click(screen.getByTestId('filter-popover'));
 
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('stays open when choosing an option in a dropdown inside it', async () => {
+    const user = userEvent.setup();
+    const { onClose } = renderEditor();
+
+    await user.click(screen.getByRole('button', { name: 'Amount' }));
+    await user.click(
+      within(screen.getByRole('menu')).getByRole('button', {
+        name: 'Amount (inflow)',
+      }),
+    );
+
+    expect(onClose).not.toHaveBeenCalled();
+    expect(
+      screen.getByRole('button', { name: 'Amount (inflow)' }),
+    ).toBeInTheDocument();
   });
 });

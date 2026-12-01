@@ -114,6 +114,27 @@ function ConfigureField<T extends RuleConditionEntity>({
   const prevOp = useRef<T['op'] | null>(null);
   const prevSubfield = useRef<string | null>(null);
 
+  // While a dropdown inside the filter is open (the subfield select or the
+  // value autocomplete), it is the topmost popover, so react-aria does not
+  // let the filter popover react to outside clicks. Close the filter on any
+  // press outside of it and of its dropdowns (every popover has
+  // `data-popover`), so one outside click is always enough.
+  useEffect(() => {
+    function onPointerDown(e: PointerEvent) {
+      if (
+        e.target instanceof Element &&
+        !e.target.closest(
+          '[data-popover], [data-testid$="-autocomplete-modal"]',
+        )
+      ) {
+        dispatch({ type: 'close' });
+      }
+    }
+    document.addEventListener('pointerdown', onPointerDown, true);
+    return () =>
+      document.removeEventListener('pointerdown', onPointerDown, true);
+  }, [dispatch]);
+
   useEffect(() => {
     if (prevOp.current !== op && inputRef.current) {
       inputRef.current.focus();
@@ -378,15 +399,6 @@ function ConfigureField<T extends RuleConditionEntity>({
         <SpaceBetween style={{ alignItems: 'flex-start' }}>
           {field === 'amount' || field === 'date' || field === 'category' ? (
             <Select
-              shouldCloseOnInteractOutside={element => {
-                // While this select is open, the filter popover does not get
-                // outside clicks, so close it here when the click is outside
-                // it too. Otherwise a second click is needed to close it.
-                if (!element.closest('[data-testid="filters-menu-tooltip"]')) {
-                  dispatch({ type: 'close' });
-                }
-                return true;
-              }}
               options={subfieldSelectOptions(field)}
               value={subfield}
               onChange={sub => {

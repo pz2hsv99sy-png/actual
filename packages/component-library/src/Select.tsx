@@ -40,7 +40,6 @@ type SelectProps<Value> = {
   style?: CSSProperties;
   popoverStyle?: CSSProperties;
   className?: string;
-  shouldCloseOnInteractOutside?: (element: Element) => boolean;
 };
 
 /**
@@ -52,8 +51,6 @@ type SelectProps<Value> = {
  * @param {function} [onChange] - A callback function invoked when the selected value changes.
  * @param {CSSProperties} [style] - Custom styles to apply to the selected button.
  * @param {string[]} [disabledKeys] - An array of option values to disable.
- * @param {function} [shouldCloseOnInteractOutside] - Called with the element
- *   clicked outside the open options; return false to keep them open.
  *
  * @example
  * // Usage:
@@ -72,7 +69,6 @@ export function Select<const Value = string>({
   style = {},
   popoverStyle = {},
   className,
-  shouldCloseOnInteractOutside,
 }: SelectProps<Value>) {
   const targetOption = options
     .filter(isValueOption)
@@ -130,7 +126,6 @@ export function Select<const Value = string>({
         isOpen={isOpen}
         onOpenChange={() => setIsOpen(false)}
         style={popoverStyle}
-        shouldCloseOnInteractOutside={shouldCloseOnInteractOutside}
       >
         <Menu<Value>
           onMenuSelect={item => {
