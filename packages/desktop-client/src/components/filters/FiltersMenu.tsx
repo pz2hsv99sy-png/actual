@@ -378,6 +378,15 @@ function ConfigureField<T extends RuleConditionEntity>({
         <SpaceBetween style={{ alignItems: 'flex-start' }}>
           {field === 'amount' || field === 'date' || field === 'category' ? (
             <Select
+              shouldCloseOnInteractOutside={element => {
+                // While this select is open, the filter popover does not get
+                // outside clicks, so close it here when the click is outside
+                // it too. Otherwise a second click is needed to close it.
+                if (!element.closest('[data-testid="filters-menu-tooltip"]')) {
+                  dispatch({ type: 'close' });
+                }
+                return true;
+              }}
               options={subfieldSelectOptions(field)}
               value={subfield}
               onChange={sub => {

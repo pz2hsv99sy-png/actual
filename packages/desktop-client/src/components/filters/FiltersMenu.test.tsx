@@ -255,3 +255,47 @@ describe('FilterEditor month', () => {
     );
   });
 });
+
+describe('FilterEditor subfield select', () => {
+  // The editor normally sits in the filter popover; mimic it so clicks can
+  // land inside or outside of it.
+  const renderEditor = () => {
+    const onClose = vi.fn();
+    render(
+      <div data-testid="filters-menu-tooltip">
+        <FilterEditor
+          field="amount"
+          op="gt"
+          value=""
+          options={undefined}
+          onSave={vi.fn()}
+          onClose={onClose}
+        />
+      </div>,
+      { wrapper: TestProviders },
+    );
+    return { onClose };
+  };
+
+  it('closes the filter with one click outside while the select is open', async () => {
+    const user = userEvent.setup();
+    const { onClose } = renderEditor();
+
+    await user.click(screen.getByRole('button', { name: 'Amount' }));
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+
+    await user.click(document.body);
+
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('keeps the filter open when clicking inside it while the select is open', async () => {
+    const user = userEvent.setup();
+    const { onClose } = renderEditor();
+
+    await user.click(screen.getByRole('button', { name: 'Amount' }));
+    await user.click(screen.getByTestId('filters-menu-tooltip'));
+
+    expect(onClose).not.toHaveBeenCalled();
+  });
+});
